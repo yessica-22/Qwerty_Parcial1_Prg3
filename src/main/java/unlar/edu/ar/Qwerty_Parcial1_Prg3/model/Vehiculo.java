@@ -1,21 +1,13 @@
 package unlar.edu.ar.Qwerty_Parcial1_Prg3.model;
 
-public class Vehiculo {
+public abstract class Vehiculo {
     private String patente;
-    private String porcentajeBateria;
-    private Usuario tarifaBase;
+    private int porcentajeBateria;
+    private double tarifaBase;
 
-    public Vehiculo(String patente, String porcentajeBateria, Usuario tarifaBase) {
+    public Vehiculo(String patente, int porcentajeBateria, double tarifaBase) {
         this.patente = patente;
         this.porcentajeBateria = porcentajeBateria;
-        this.tarifaBase = tarifaBase;
-    }
-
-    public Usuario getTarifaBase() {
-        return tarifaBase;
-    }
-
-    public void setTarifaBase(Usuario tarifaBase) {
         this.tarifaBase = tarifaBase;
     }
 
@@ -27,14 +19,25 @@ public class Vehiculo {
         this.patente = patente;
     }
 
-    public String getPorcentajeBateria() {
+    public int getPorcentajeBateria() {
         return porcentajeBateria;
     }
 
-    public void setPorcentajeBateria(String porcentajeBateria) {
+    public void setPorcentajeBateria(int porcentajeBateria) {
         this.porcentajeBateria = porcentajeBateria;
     }
 
+    public double getTarifaBase() {
+        return tarifaBase;
+    }
 
+    public void setTarifaBase(double tarifaBase) {
+        this.tarifaBase = tarifaBase;
+    }
+
+    public void validarBateria() throws unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.BateriaInsuficiente {
+        if (this.porcentajeBateria < 15) {
+            throw new unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.BateriaInsuficiente("Batería Insuficiente");
+        }
+    }
 }
-

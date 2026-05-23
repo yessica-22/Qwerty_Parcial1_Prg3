@@ -14,6 +14,11 @@ public class UsuarioPremium extends Usuario {
         return tarifaBase - (tarifaBase * porcentajeDescuento);
     }
 
-    public double getPorcentajeDescuento() { return porcentajeDescuento; }
-    public void setPorcentajeDescuento(double porcentajeDescuento) { this.porcentajeDescuento = porcentajeDescuento; }
+    public double getPorcentajeDescuento() {
+        return porcentajeDescuento;
+    }
+
+    public void setPorcentajeDescuento(double porcentajeDescuento) {
+        this.porcentajeDescuento = porcentajeDescuento;
+    }
 }

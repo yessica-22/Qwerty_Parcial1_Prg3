@@ -22,4 +22,15 @@ public class Estacion {
     public void agregarVehiculo(Vehiculo vehiculo) {
         this.vehiculosDisponibles.add(vehiculo);
     }
+
+    public Vehiculo buscarVehiculoPorPatente(String patente) throws unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.VehiculoNoEncontrado {
+        // La consigna pide usar un bucle tradicional (for, for-each, while)
+        for (Vehiculo vehiculo : vehiculosDisponibles) {
+            if (vehiculo.getPatente().equalsIgnoreCase(patente)) {
+                return vehiculo;
+            }
+        }
+        // Si termina el bucle y no lo encontró, lanzamos la alarma solicitada
+        throw new unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.VehiculoNoEncontrado("Vehículo No Encontrado");
+    }
 }
