@@ -21,15 +21,17 @@ public class AlquilerService {
     public AlquilerService() {
         // Inicializamos los datos temporales
         this.estacionPrincipal = new Estacion("Estación Central");
-        
+
         // Vehículos de prueba en la estación
         estacionPrincipal.agregarVehiculo(new Monopatin("MONO-01", 100, 1500.0, true));
         estacionPrincipal.agregarVehiculo(new BicicletaElectrica("BICI-01", 80, 2000.0, 5));
-        
+
         // Usuarios de prueba
         this.usuarios = new HashMap<>();
-        this.usuarios.put("U1", new UsuarioRegular("U1", "Juan Perez"));
-        this.usuarios.put("U2", new UsuarioPremium("U2", "Maria Gomez", 0.15)); // 15% de descuento
+        this.usuarios.put("U1", new UsuarioRegular("U1", "Nanami"));
+        this.usuarios.put("U2", new UsuarioPremium("U2", "Itadori Yuji", 0.15)); // 15% de descuento
+        this.usuarios.put("U3", new UsuarioRegular("U3", "Fushiguro Megumi"));
+        this.usuarios.put("U4", new UsuarioPremium("U4", "Gojo Satoru", 0.10)); // 10% de descuento
     }
 
     public String procesarDesbloqueo(DesbloqueoRequestDTO request) throws VehiculoNoEncontrado, BateriaInsuficiente {
@@ -39,22 +41,23 @@ public class AlquilerService {
             throw new IllegalArgumentException("El usuario ingresado no existe");
         }
 
-        // Paso 1: Localizar el vehículo dentro de la estación a través de su patente
+        // 1: Localizar el vehículo dentro de la estación a través de su patente
         Vehiculo vehiculo = estacionPrincipal.buscarVehiculoPorPatente(request.getPatente());
 
-        // Paso 2: Validar que el nivel de batería sea apto para circular
+        // 2: Validar que el nivel de batería sea apto para circular
         vehiculo.validarBateria();
 
-        // Paso 3: Calcular el importe final (aplicando descuento si es Premium por polimorfismo)
+        // 3: Calcular el importe final (aplicando descuento si es Premium por
+        // polimorfismo)
         double importeFinal = usuario.calcularTarifa(vehiculo.getTarifaBase());
 
-        // Paso 4: Obtener el medio de pago adecuado a través de PagoFactory
+        // 4: Obtener el medio de pago adecuado a través de PagoFactory
         MetodoPago procesador = PagoFactory.obtenerMetodoPago(request.getMetodoPago());
 
-        // Paso 5: Efectuar el cobro (imprimirá en consola del servidor el mensaje de éxito)
+        // 5: Efectuar el cobro (imprimirá en consola del servidor el mensaje de éxito)
         procesador.procesarPago(importeFinal);
 
-        // Paso 6: Retornar respuesta exitosa detallando el rodado y monto
+        // 6: Retornar respuesta exitosa detallando el rodado y monto
         return "Desbloqueo Exitoso. Rodado: " + vehiculo.getPatente() + " | Monto cobrado: $" + importeFinal;
     }
 }
