@@ -7,6 +7,8 @@ import unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.VehiculoNoEncontrado;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.model.*;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.payment.MetodoPago;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.payment.PagoFactory;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.strategy.EstrategiaTarifa;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.strategy.TarifaEstandar;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,10 +19,16 @@ public class AlquilerService {
     // Gestión de Datos en Memoria (según consigna)
     private Estacion estacionPrincipal;
     private Map<String, Usuario> usuarios;
+    
+    // Unidad 3: Patrón Strategy para la tarifa activa
+    private EstrategiaTarifa estrategiaActiva;
 
     public AlquilerService() {
         // Inicializamos los datos temporales
         this.estacionPrincipal = new Estacion("Estación Central");
+        
+        // La estrategia predeterminada al levantar el servidor
+        this.estrategiaActiva = new TarifaEstandar();
 
         // Vehículos de prueba en la estación
         estacionPrincipal.agregarVehiculo(new Monopatin("MONO-01", 100, 1500.0, true));
@@ -59,5 +67,14 @@ public class AlquilerService {
 
         // 6: Retornar respuesta exitosa detallando el rodado y monto
         return "Desbloqueo Exitoso. Rodado: " + vehiculo.getPatente() + " | Monto cobrado: $" + importeFinal;
+    }
+
+    // --- Métodos para el Patrón Strategy ---
+    public EstrategiaTarifa getEstrategiaActiva() {
+        return estrategiaActiva;
+    }
+
+    public void setEstrategiaActiva(EstrategiaTarifa nuevaEstrategia) {
+        this.estrategiaActiva = nuevaEstrategia;
     }
 }
