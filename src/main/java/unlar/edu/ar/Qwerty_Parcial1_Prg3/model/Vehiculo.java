@@ -3,7 +3,7 @@ package unlar.edu.ar.Qwerty_Parcial1_Prg3.model;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.model.state.EnEspera;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.model.state.EstadoVehiculo;
 
-public class Vehiculo {
+public class Vehiculo implements Comparable<Vehiculo> {
     private String patente;
     private int porcentajeBateria;
     private double tarifaBase;
@@ -74,4 +74,10 @@ public class Vehiculo {
         throw new UnsupportedOperationException("Unimplemented method 'validarBateria'");
     }
 
+    // --- Ordenamiento Natural (Comparable) ---
+    @Override
+    public int compareTo(Vehiculo otroVehiculo) {
+        // Orden natural: Porcentaje de batería de menor a mayor
+        return Integer.compare(this.porcentajeBateria, otroVehiculo.getPorcentajeBateria());
+    }
 }
