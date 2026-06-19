@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.DesbloqueoRequestDTO;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.DesbloqueoResponseDTO;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarRequestDTO;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarResponseDTO;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.BateriaInsuficiente;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.VehiculoNoEncontrado;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.service.AlquilerService;
@@ -23,23 +26,32 @@ public class AlquilerController {
     // la consigna pide explicitamente un GET que reciba un objeto JSON en el cuerpo
     // de la petición
     @GetMapping("/desbloquear")
-
-    public ResponseEntity<String> desbloquear(@RequestBody DesbloqueoRequestDTO request) {
+    public ResponseEntity<?> desbloquear(@RequestBody DesbloqueoRequestDTO request) {
         try {
-            // se ejecuta la coordinación secuencial
-            String resultado = alquilerService.procesarDesbloqueo(request);
+            // Unidad 3: Devolver estructura profesional en vez de string plano
+            DesbloqueoResponseDTO resultado = alquilerService.procesarDesbloqueo(request);
 
-            // si todo sale bien, retorna el mensaje con HTTP 200 OK
+            // si todo sale bien, retorna el DTO con HTTP 200 OK
             return ResponseEntity.ok(resultado);
 
-        } catch (VehiculoNoEncontrado | BateriaInsuficiente excepcionNegocio) {
-            // en caso de fallar alguna validación del apartado B, interceptamos y
-            // retornamos el error claro.
-            // se usa HTTP 400 Bad Request porque es un error del cliente.
+        } catch (VehiculoNoEncontrado | BateriaInsuficiente | IllegalStateException excepcionNegocio) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(excepcionNegocio.getMessage());
-
         } catch (Exception e) {
-            // si falla por otra cosa (ej: método de pago inválido o usuario no encontrado)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/finalizar")
+    public ResponseEntity<?> finalizar(@RequestBody FinalizarRequestDTO request) {
+        try {
+            // Unidad 3: Nuevo endpoint de finalización que retorna estructura DTO
+            FinalizarResponseDTO resultado = alquilerService.procesarFinalizacion(request);
+
+            return ResponseEntity.ok(resultado);
+
+        } catch (VehiculoNoEncontrado | IllegalStateException excepcionNegocio) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(excepcionNegocio.getMessage());
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }

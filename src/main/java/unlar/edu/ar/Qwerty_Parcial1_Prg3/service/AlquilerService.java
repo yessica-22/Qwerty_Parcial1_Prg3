@@ -2,6 +2,9 @@ package unlar.edu.ar.Qwerty_Parcial1_Prg3.service;
 
 import org.springframework.stereotype.Service;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.DesbloqueoRequestDTO;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.DesbloqueoResponseDTO;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarRequestDTO;
+import unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarResponseDTO;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.BateriaInsuficiente;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.exception.VehiculoNoEncontrado;
 import unlar.edu.ar.Qwerty_Parcial1_Prg3.model.*;
@@ -42,31 +45,56 @@ public class AlquilerService {
         this.usuarios.put("U4", new UsuarioPremium("U4", "Gojo Satoru", 0.10)); // 10% de descuento
     }
 
-    public String procesarDesbloqueo(DesbloqueoRequestDTO request) throws VehiculoNoEncontrado, BateriaInsuficiente {
+    public DesbloqueoResponseDTO procesarDesbloqueo(DesbloqueoRequestDTO request) throws VehiculoNoEncontrado, BateriaInsuficiente {
         // Buscamos al usuario en memoria
         Usuario usuario = usuarios.get(request.getIdUsuario());
         if (usuario == null) {
             throw new IllegalArgumentException("El usuario ingresado no existe");
         }
 
-        // 1: Localizar el vehículo dentro de la estación a través de su patente
+        // 1: Localizar el vehículo
         Vehiculo vehiculo = estacionPrincipal.buscarVehiculoPorPatente(request.getPatente());
 
         // 2: Validar que el nivel de batería sea apto para circular
         vehiculo.validarBateria();
 
-        // 3: Calcular el importe final (aplicando descuento si es Premium por
-        // polimorfismo)
-        double importeFinal = usuario.calcularTarifa(vehiculo.getTarifaBase());
+        // 3: Intentar alquilar (cambia el estado si es válido, si no, lanza excepción)
+        vehiculo.alquilar();
 
-        // 4: Obtener el medio de pago adecuado a través de PagoFactory
+        // 4: Calcular el importe inicial o costo de desbloqueo (usamos la tarifa con descuento del usuario)
+        double importeInicial = usuario.calcularTarifa(vehiculo.getTarifaBase());
+
+        // 5: Obtener el medio de pago y cobrar
         MetodoPago procesador = PagoFactory.obtenerMetodoPago(request.getMetodoPago());
+        procesador.procesarPago(importeInicial);
 
-        // 5: Efectuar el cobro (imprimirá en consola del servidor el mensaje de éxito)
-        procesador.procesarPago(importeFinal);
+        // 6: Retornar respuesta estructurada
+        return new DesbloqueoResponseDTO(
+            vehiculo.getPatente(), 
+            importeInicial, 
+            vehiculo.getEstado().getNombreFase(), 
+            "Desbloqueo exitoso. Buen viaje."
+        );
+    }
 
-        // 6: Retornar respuesta exitosa detallando el rodado y monto
-        return "Desbloqueo Exitoso. Rodado: " + vehiculo.getPatente() + " | Monto cobrado: $" + importeFinal;
+    public unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarResponseDTO procesarFinalizacion(unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarRequestDTO request) throws VehiculoNoEncontrado {
+        // Buscar el vehículo
+        Vehiculo vehiculo = estacionPrincipal.buscarVehiculoPorPatente(request.getPatente());
+
+        // Cambiar estado (arroja error si no estaba en viaje)
+        vehiculo.finalizarAlquiler();
+
+        // Calcular costo adaptativo (Patrón Strategy)
+        double costoFinal = estrategiaActiva.calcularCosto(vehiculo.getTarifaBase(), request.getMinutosTranscurridos());
+
+        // Retornar DTO amigable
+        return new unlar.edu.ar.Qwerty_Parcial1_Prg3.dto.FinalizarResponseDTO(
+            vehiculo.getPatente(),
+            costoFinal,
+            request.getMinutosTranscurridos(),
+            vehiculo.getEstado().getNombreFase(),
+            "Viaje finalizado correctamente."
+        );
     }
 
     // --- Métodos para el Patrón Strategy ---
@@ -76,5 +104,9 @@ public class AlquilerService {
 
     public void setEstrategiaActiva(EstrategiaTarifa nuevaEstrategia) {
         this.estrategiaActiva = nuevaEstrategia;
+    }
+
+    public java.util.List<Vehiculo> obtenerTodosLosVehiculos() {
+        return estacionPrincipal.getVehiculosDisponibles();
     }
 }
